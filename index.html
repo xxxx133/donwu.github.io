@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动物塑性格测评 - 发现你的专属动物人格</title>
+    <!-- 引入外部资源 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8b5cf6', // 主色调：梦幻紫
+                        cat: '#f472b6',     // 猫系色
+                        dog: '#34d399',     // 犬系色
+                        fox: '#f97316',     // 狐狸系色
+                        bear: '#92400e',    // 熊系色
+                        wolf: '#475569',    // 狼系色
+                        deer: '#14b8a6',    // 鹿系色
+                        neutral: '#f8fafc', // 中性浅灰
+                        dark: '#1e293b',    // 深色
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 15px 30px -10px rgba(139, 92, 246, 0.15);
+            }
+            .animal-card {
+                transition: all 0.4s ease;
+                border: 2px solid transparent;
+            }
+            .animal-card:hover {
+                transform: scale(1.03);
+            }
+            .animal-card.active {
+                border-color: #8b5cf6;
+                box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+            }
+            .progress-bar {
+                height: 14px;
+                border-radius: 7px;
+                background-color: #e2e8f0;
+                overflow: hidden;
+            }
+            .progress-fill {
+                height: 100%;
+                background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+                transition: width 0.5s ease-in-out;
+            }
+            .option-btn {
+                transition: all 0.2s ease;
+            }
+            .option-btn.selected {
+                background-color: rgba(139, 92, 246, 0.1);
+                border-color: #8b5cf6;
+                color: #8b5cf6;
+            }
+            .dimension-indicator {
+                height: 8px;
+                border-radius: 4px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-neutral to-white min-h-screen font-sans text-dark">
+    <!-- 页面容器 -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- 介绍页面 -->
+        <section id="intro" class="py-10">
+            <div class="mb-10 text-center">
+                <h1 class="text-[clamp(1.8rem,5vw,3rem)] font-bold text-primary text-shadow mb-4">动物塑性格测评</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                    每个人都有属于自己的动物人格特质，你的性格更像猫、狗、狐狸、熊、狼还是鹿？
+                    本测评从6个核心维度解析你的性格特征，匹配专属动物塑人格。测试结果仅作趣味参考，
+                    预计耗时5-8分钟，快来发现真实的自己吧！
+                </p>
+            </div>
+            
+            <!-- 动物类型预览 -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
+                <div class="animal-card bg-white rounded-xl shadow-md p-5 text-center">
+                    <i class="fa fa-paw text-3xl text-cat mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-1">猫系人格</h3>
+                    <p class="text-xs text-gray-600">独立傲娇 · 随性自由 · 慢热敏感</p>
+                </div>
+                <div class="animal-card bg-white rounded-xl shadow-md p-5 text-center">
+                    <i class="fa fa-paw text-3xl text-dog mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-1">犬系人格</h3>
+                    <p class="text-xs text-gray-600">热情忠诚 · 乐观开朗 · 粘人暖心</p>
+                </div>
+                <div class="animal-card bg-white rounded-xl shadow-md p-5 text-center">
+                    <i class="fa fa-paw text-3xl text-fox mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-1">狐狸系人格</h3>
+                    <p class="text-xs text-gray-600">机智灵活 · 善于变通 · 魅力十足</p>
+                </div>
+                <div class="animal-card bg-white rounded-xl shadow-md p-5 text-center">
+                    <i class="fa fa-paw text-3xl text-bear mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-1">熊系人格</h3>
+                    <p class="text-xs text-gray-600">沉稳可靠 · 温和包容 · 安全感满满</p>
+                </div>
+                <div class="animal-card bg-white rounded-xl shadow-md p-5 text-center">
+                    <i class="fa fa-paw text-3xl text-wolf mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-1">狼系人格</h3>
+                    <p class="text-xs text-gray-600">坚韧独立 · 目标明确 · 团队精神</p>
+                </div>
+                <div class="animal-card bg-white rounded-xl shadow-md p-5 text-center">
+                    <i class="fa fa-paw text-3xl text-deer mb-3"></i>
+                    <h3 class="text-lg font-semibold mb-1">鹿系人格</h3>
+                    <p class="text-xs text-gray-600">温柔善良 · 敏感细腻 · 与世无争</p>
+                </div>
+            </div>
+            
+            <!-- 维度说明 -->
+            <div class="bg-white rounded-xl shadow-md p-6 mb-10">
+                <h3 class="text-xl font-semibold mb-4 text-center">6大性格维度解析</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                    <div class="bg-neutral/70 p-3 rounded-lg">
+                        <strong class="text-primary">社交倾向</strong>
+                        <p class="mt-1 text-gray-600">外向热情 ↔ 内向独立</p>
+                    </div>
+                    <div class="bg-neutral/70 p-3 rounded-lg">
+                        <strong class="text-primary">决策方式</strong>
+                        <p class="mt-1 text-gray-600">感性直觉 ↔ 理性思考</p>
+                    </div>
+                    <div class="bg-neutral/70 p-3 rounded-lg">
+                        <strong class="text-primary">处事风格</strong>
+                        <p class="mt-1 text-gray-600">主动进攻 ↔ 被动防御</p>
+                    </div>
+                    <div class="bg-neutral/70 p-3 rounded-lg">
+                        <strong class="text-primary">情绪表达</strong>
+                        <p class="mt-1 text-gray-600">直接坦率 ↔ 内敛含蓄</p>
+                    </div>
+                    <div class="bg-neutral/70 p-3 rounded-lg">
+                        <strong class="text-primary">抗压能力</strong>
+                        <p class="mt-1 text-gray-600">坚韧抗压 ↔ 敏感细腻</p>
+                    </div>
+                    <div class="bg-neutral/70 p-3 rounded-lg">
+                        <strong class="text-primary">人际边界</strong>
+                        <p class="mt-1 text-gray-600">开放融合 ↔ 界限分明</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <button id="start-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    开始测评 <i class="fa fa-paw ml-2"></i>
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-info-circle mr-1"></i> 本测评仅作趣味参考，不代表专业性格分析
+                </p>
+            </div>
+        </section>
+        
+        <!-- 测试页面 -->
+        <section id="test" class="hidden py-8">
+            <!-- 进度条 -->
+            <div class="mb-9">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500 font-medium">测评进度</span>
+                    <span id="progress-text" class="text-sm font-medium text-primary">1/20</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 5%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目区域 -->
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <h2 id="question-number" class="text-sm text-gray-500 mb-3">第1题</h2>
+                <p id="question-text" class="text-xl font-medium mb-7">在聚会中，我更愿意主动认识新朋友</p>
+                
+                <!-- 选项区域 -->
+                <div id="options" class="grid grid-cols-1 gap-3">
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="5">
+                        <span class="font-medium">非常符合</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="4">
+                        <span class="font-medium">比较符合</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="3">
+                        <span class="font-medium">一般</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="2">
+                        <span class="font-medium">不太符合</span>
+                    </button>
+                    <button class="option-btn bg-neutral hover:bg-primary/5 text-left p-4 rounded-lg border border-gray-200" data-score="1">
+                        <span class="font-medium">非常不符合</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 导航按钮 -->
+            <div class="flex justify-between items-center">
+                <button id="prev-btn" class="hidden bg-white border border-gray-300 text-gray-700 font-medium py-2 px-6 rounded-lg hover:bg-gray-50 transition-all">
+                    <i class="fa fa-arrow-left mr-2"></i> 上一题
+                </button>
+                
+                <div class="flex gap-4">
+                    <button id="next-btn" class="bg-primary hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        下一题 <i class="fa fa-arrow-right ml-2"></i>
+                    </button>
+                    <button id="submit-btn" class="hidden bg-primary/80 hover:bg-primary/90 text-white font-medium py-2 px-8 rounded-lg transition-all">
+                        查看结果 <i class="fa fa-paw ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 结果页面 -->
+        <section id="result" class="hidden py-8">
+            <div class="bg-white rounded-2xl shadow-md p-8 mb-8">
+                <!-- 结果总览 -->
+                <div class="mb-10 text-center">
+                    <h2 class="text-3xl font-bold text-primary mb-2">你的专属动物塑人格</h2>
+                    
+                    <!-- 动物结果卡片 -->
+                    <div id="animal-result-card" class="inline-block bg-gradient-to-r from-primary/10 to-primary/5 px-10 py-6 rounded-2xl mt-4 mb-6">
+                        <div id="animal-icon" class="text-6xl mb-3">
+                            <i class="fa fa-paw text-primary"></i>
+                        </div>
+                        <h3 id="animal-type" class="text-2xl font-bold mb-1">猫系人格</h3>
+                        <p id="animal-brief" class="text-gray-600">独立傲娇 · 随性自由 · 慢热敏感</p>
+                    </div>
+                    
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        基于你的6大性格维度得分，你的性格最匹配<span id="animal-highlight" class="font-semibold text-primary">猫系人格</span>，
+                        以下是你的详细性格分析和特点解读。
+                    </p>
+                </div>
+                
+                <!-- 维度得分图表 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-star text-primary mr-2"></i> 6大维度性格雷达图
+                    </h3>
+                    <div class="h-80 md:h-96">
+                        <canvas id="personality-chart"></canvas>
+                    </div>
+                    <p class="mt-3 text-sm text-gray-500 text-center">
+                        得分越高越偏向维度左侧特征，越低越偏向右侧特征
+                    </p>
+                </div>
+                
+                <!-- 维度详细分析 -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-bar-chart text-primary mr-2"></i> 维度得分详情
+                    </h3>
+                    <div id="dimension-analysis" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 动态生成维度分析 -->
+                    </div>
+                </div>
+                
+                <!-- 性格深度解析 -->
+                <div class="mb-10 bg-neutral/50 p-6 rounded-xl">
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-heart text-primary mr-2"></i> 性格深度解析
+                    </h3>
+                    <div id="personality-detail" class="text-gray-700 leading-relaxed">
+                        <!-- 动态生成性格解析 -->
+                    </div>
+                </div>
+                
+                <!-- 性格特点与建议 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white border border-gray-100 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-primary flex items-center">
+                            <i class="fa fa-plus-circle mr-2"></i> 你的性格优势
+                        </h4>
+                        <ul id="personality-strengths" class="text-sm text-gray-700 list-disc list-inside space-y-1">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                    <div class="bg-white border border-gray-100 rounded-lg p-5 shadow-sm">
+                        <h4 class="font-semibold mb-3 text-primary flex items-center">
+                            <i class="fa fa-lightbulb-o mr-2"></i> 成长小建议
+                        </h4>
+                        <ul id="personality-suggestions" class="text-sm text-gray-700 list-disc list-inside space-y-1">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- 人际匹配建议 -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                        <i class="fa fa-users text-primary mr-2"></i> 最佳人际匹配
+                    </h3>
+                    <div id="match-suggestion" class="bg-neutral/70 p-5 rounded-lg text-gray-700">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 重新测试按钮 -->
+            <div class="text-center">
+                <button id="restart-test" class="bg-primary hover:bg-primary/90 text-white font-semibold py-3 px-10 rounded-full shadow-lg transition-all duration-300 text-lg">
+                    <i class="fa fa-refresh mr-2"></i> 重新测评
+                </button>
+                <p class="mt-4 text-sm text-gray-500">
+                    <i class="fa fa-paw mr-1"></i> 分享你的动物塑人格，看看朋友是什么类型吧！
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // 性格维度定义
+        const dimensions = {
+            social: {
+                name: "社交倾向",
+                extremes: ["外向热情", "内向独立"],
+                description: "衡量你在社交场合中的表现和偏好"
+            },
+            decision: {
+                name: "决策方式",
+                extremes: ["感性直觉", "理性思考"],
+                description: "反映你做决定时的思维模式"
+            },
+            behavior: {
+                name: "处事风格",
+                extremes: ["主动进攻", "被动防御"],
+                description: "体现你面对问题和挑战的应对方式"
+            },
+            emotion: {
+                name: "情绪表达",
+                extremes: ["直接坦率", "内敛含蓄"],
+                description: "展示你表达情绪和感受的方式"
+            },
+            pressure: {
+                name: "抗压能力",
+                extremes: ["坚韧抗压", "敏感细腻"],
+                description: "衡量你面对压力和挫折的心理承受能力"
+            },
+            boundary: {
+                name: "人际边界",
+                extremes: ["开放融合", "界限分明"],
+                description: "反映你在人际关系中的个人边界设定"
+            }
+        };
+
+        // 动物类型定义
+        const animalTypes = {
+            cat: {
+                name: "猫系人格",
+                color: "text-cat",
+                icon: "fa-paw",
+                brief: "独立傲娇 · 随性自由 · 慢热敏感",
+                scores: {
+                    social: 2,      // 偏内向
+                    decision: 3,    // 中性偏感性
+                    behavior: 2,    // 偏被动
+                    emotion: 2,     // 偏内敛
+                    pressure: 3,    // 中性
+                    boundary: 2     // 偏界限分明
+                },
+                detail: `你是典型的猫系人格，独立而傲娇，享受独处的时光，不喜欢被束缚。
+                你的内心世界丰富，对喜欢的人和事会格外上心，但表达感情的方式比较含蓄。
+                你有自己的节奏和原则，不会轻易妥协，看似高冷的外表下藏着柔软的内心。
+                你需要足够的个人空间，不喜欢过度的社交和打扰，但对信任的人会展现出依赖的一面。`,
+                strengths: [
+                    "独立自主，有自己的想法和判断",
+                    "观察力敏锐，能洞察他人的情绪",
+                    "适应能力强，能在不同环境中自处",
+                    "有原则有底线，不随波逐流",
+                    "内心丰富，创造力强"
+                ],
+                suggestions: [
+                    "适当打开自己，让他人更容易了解你的内心",
+                    "学会更直接地表达自己的需求和感受",
+                    "在坚持自我的同时，多考虑他人的感受",
+                    "尝试主动维系重要的人际关系",
+                    "给自己设定一些小目标，增加行动力"
+                ],
+                match: "最匹配犬系（温暖包容）和熊系（沉稳可靠）人格，与狐狸系（机智灵活）也能形成有趣的互补。猫系之间可以相互理解但需要注意保持适当距离，避免过度独立导致疏离。"
+            },
+            dog: {
+                name: "犬系人格",
+                color: "text-dog",
+                icon: "fa-paw",
+                brief: "热情忠诚 · 乐观开朗 · 粘人暖心",
+                scores: {
+                    social: 4,      // 偏外向
+                    decision: 3,    // 中性偏感性
+                    behavior: 4,    // 偏主动
+                    emotion: 4,     // 偏直接
+                    pressure: 3,    // 中性
+                    boundary: 4     // 偏开放
+                },
+                detail: `你是典型的犬系人格，热情开朗，对生活充满积极的态度。
+                你重视人际关系，对待朋友真诚又忠诚，愿意为在乎的人付出。
+                你的情绪表达直接而真实，喜怒哀乐都写在脸上，不擅长隐藏自己的感受。
+                你喜欢被关注和认可，害怕孤独，需要频繁的情感互动来获得安全感。
+                你的乐观和温暖总能感染身边的人，是朋友圈中的开心果和粘合剂。`,
+                strengths: [
+                    "热情开朗，容易与人建立联系",
+                    "忠诚可靠，是值得信赖的朋友",
+                    "乐观积极，能快速从挫折中恢复",
+                    "同理心强，善于关心和照顾他人",
+                    "适应力强，能和不同类型的人相处"
+                ],
+                suggestions: [
+                    "学会适当保持个人边界，避免过度付出",
+                    "在热情的同时，多倾听他人的想法",
+                    "培养独立思考的能力，减少对他人的依赖",
+                    "学会管理自己的情绪，避免过度情绪化",
+                    "给自己留一些独处的时间，关注内心需求"
+                ],
+                match: "最匹配猫系（独立傲娇）和鹿系（温柔善良）人格，与熊系（沉稳可靠）也能形成稳定的关系。犬系之间可以相处融洽但需要注意避免过度粘人，与狼系（目标导向）相处时要学会尊重彼此的节奏。"
+            },
+            fox: {
+                name: "狐狸系人格",
+                color: "text-fox",
+                icon: "fa-paw",
+                brief: "机智灵活 · 善于变通 · 魅力十足",
+                scores: {
+                    social: 4,      // 偏外向
+                    decision: 3,    // 中性
+                    behavior: 4,    // 偏主动
+                    emotion: 3,     // 中性
+                    pressure: 4,    // 偏坚韧
+                    boundary: 3     // 中性
+                },
+                detail: `你是典型的狐狸系人格，机智聪慧，善于观察和应变。
+                你有很强的洞察力，能快速适应不同的环境和人际关系。
+                你的思维灵活，总能找到解决问题的巧妙方法，不喜欢墨守成规。
+                你自带魅力，懂得如何展现自己的优势，在社交场合中如鱼得水。
+                你既懂得坚持自己的目标，又不会固执己见，能屈能伸是你的最大特点。`,
+                strengths: [
+                    "思维敏捷，解决问题能力强",
+                    "适应力强，能快速融入新环境",
+                    "情商高，善于处理复杂的人际关系",
+                    "有魅力，容易获得他人的好感",
+                    "灵活变通，不钻牛角尖"
+                ],
+                suggestions: [
+                    "保持真诚，避免过度算计和伪装",
+                    "学会坚持，不要轻易放弃自己的原则",
+                    "在变通的同时，保持自己的初心",
+                    "多关注他人的感受，避免显得过于功利",
+                    "给自己设定长期目标，避免浮躁"
+                ],
+                match: "最匹配狼系（目标明确）和猫系（独立傲娇）人格，与犬系（热情开朗）也能形成有趣的组合。狐狸系之间需要保持真诚，避免相互算计，与鹿系（温柔善良）相处时要注意不要过于强势。"
+            },
+            bear: {
+                name: "熊系人格",
+                color: "text-bear",
+                icon: "fa-paw",
+                brief: "沉稳可靠 · 温和包容 · 安全感满满",
+                scores: {
+                    social: 3,      // 中性
+                    decision: 2,    // 偏理性
+                    behavior: 2,    // 偏被动
+                    emotion: 2,     // 偏内敛
+                    pressure: 4,    // 偏坚韧
+                    boundary: 3     // 中性
+                },
+                detail: `你是典型的熊系人格，沉稳可靠，给人强烈的安全感。
+                你性格温和，不喜欢冲突，总是以包容的心态对待身边的人。
+                你做事踏实认真，一旦承诺就会尽力完成，是值得信赖的伙伴。
+                你的情绪稳定，很少有大起大落，能在关键时刻保持冷静。
+                你不善于表达自己的情感，但会用实际行动来证明自己的心意。`,
+                strengths: [
+                    "情绪稳定，能给他人带来安全感",
+                    "踏实可靠，有强烈的责任感",
+                    "包容心强，善于理解和接纳他人",
+                    "抗压能力强，能在压力下保持冷静",
+                    "有耐心，善于倾听和陪伴"
+                ],
+                suggestions: [
+                    "学会表达自己的感受和需求",
+                    "适当展现自己的主见，不要过度迁就",
+                    "给自己设定一些挑战，激发内在动力",
+                    "学会拒绝，避免过度承担责任",
+                    "多参与社交活动，拓展自己的视野"
+                ],
+                match: "最匹配犬系（热情开朗）和鹿系（温柔善良）人格，与猫系（独立傲娇）也能形成互补。熊系之间可以形成稳定的关系但需要注意避免过于沉闷，与狐狸系（机智灵活）相处时要保持自己的原则。"
+            },
+            wolf: {
+                name: "狼系人格",
+                color: "text-wolf",
+                icon: "fa-paw",
+                brief: "坚韧独立 · 目标明确 · 团队精神",
+                scores: {
+                    social: 3,      // 中性
+                    decision: 2,    // 偏理性
+                    behavior: 4,    // 偏主动
+                    emotion: 2,     // 偏内敛
+                    pressure: 4,    // 偏坚韧
+                    boundary: 2     // 偏界限分明
+                },
+                detail: `你是典型的狼系人格，坚韧独立，有强烈的目标感。
+                你性格果断，一旦确定目标就会全力以赴，不达到目的不罢休。
+                你重视团队合作，但也保持自己的独立性，懂得在集体中发挥自己的价值。
+                你不善于表达情感，更倾向于用行动证明自己，有时会显得过于严肃。
+                你的内心强大，能承受巨大的压力和挑战，是天生的领导者和执行者。`,
+                strengths: [
+                    "目标明确，有很强的执行力",
+                    "独立坚韧，能独自面对困难",
+                    "有责任感，重视团队利益",
+                    "理性冷静，能做出明智的决策",
+                    "抗压能力强，不轻易放弃"
+                ],
+                suggestions: [
+                    "学会表达自己的情感，展现温柔的一面",
+                    "在坚持原则的同时，多考虑他人的感受",
+                    "适当放松，避免过度追求完美",
+                    "学会倾听，尊重不同的意见",
+                    "在工作之余，多关注生活和人际关系"
+                ],
+                match: "最匹配狐狸系（机智灵活）和猫系（独立傲娇）人格，与熊系（沉稳可靠）也能形成稳定的组合。狼系之间需要明确分工和目标，避免权力争夺，与犬系（热情开朗）相处时要学会放松和享受生活。"
+            },
+            deer: {
+                name: "鹿系人格",
+                color: "text-deer",
+                icon: "fa-paw",
+                brief: "温柔善良 · 敏感细腻 · 与世无争",
+                scores: {
+                    social: 2,      // 偏内向
+                    decision: 4,    // 偏感性
+                    behavior: 2,    // 偏被动
+                    emotion: 2,     // 偏内敛
+                    pressure: 2,    // 偏敏感
+                    boundary: 3     // 中性
+                },
+                detail: `你是典型的鹿系人格，温柔善良，对世界充满善意。
+                你性格敏感细腻，能敏锐地感知他人的情绪变化，善于换位思考。
+                你不喜欢冲突和竞争，追求平和的生活状态，与世无争。
+                你的内心柔软，容易被感动，但也容易受到伤害，需要他人的保护和理解。
+                你重视和谐的人际关系，愿意为了和平做出让步和妥协。`,
+                strengths: [
+                    "温柔善良，有很强的同理心",
+                    "敏感细腻，能理解他人的感受",
+                    "包容心强，善于化解矛盾",
+                    "有耐心，善于倾听和陪伴",
+                    "内心纯净，保持对生活的热爱"
+                ],
+                suggestions: [
+                    "学会保护自己，设立适当的边界",
+                    "增强自己的主见，不要轻易妥协",
+                    "提升抗压能力，学会面对挫折",
+                    "适当表达自己的需求和感受",
+                    "增强自信心，相信自己的价值"
+                ],
+                match: "最匹配熊系（沉稳可靠）和犬系（热情开朗）人格，与狐狸系（机智灵活）也能形成互补。鹿系之间可以相处融洽但需要注意避免过度敏感，与狼系（目标导向）相处时要学会坚持自己的立场。"
+            }
+        };
+
+        // 测试题目 (20题，每题对应不同维度)
+        const questions = [
+            // 社交倾向
+            { text: "在聚会中，我更愿意主动认识新朋友", dimension: "social" },
+            { text: "我享受成为人群焦点的感觉", dimension: "social" },
+            { text: "独处会让我感到无聊和不安", dimension: "social" },
+            { text: "我很容易和陌生人建立联系", dimension: "social" },
+            
+            // 决策方式
+            { text: "做决定时，我更相信直觉和感觉", dimension: "decision" },
+            { text: "我会为了情感而放弃理性的选择", dimension: "decision" },
+            { text: "我喜欢先行动，再思考后果", dimension: "decision" },
+            { text: "我更容易被情绪影响判断", dimension: "decision" },
+            
+            // 处事风格
+            { text: "面对挑战，我会主动出击而非等待", dimension: "behavior" },
+            { text: "我喜欢掌控局面，主导事情的发展", dimension: "behavior" },
+            { text: "遇到问题时，我会立即寻找解决方案", dimension: "behavior" },
+            { text: "我不喜欢被动等待，总是积极争取", dimension: "behavior" },
+            
+            // 情绪表达
+            { text: "我会直接表达自己的喜怒哀乐", dimension: "emotion" },
+            { text: "我不擅长隐藏自己的情绪", dimension: "emotion" },
+            { text: "有不满时，我会直接说出来", dimension: "emotion" },
+            
+            // 抗压能力
+            { text: "面对压力，我能保持冷静和坚韧", dimension: "pressure" },
+            { text: "挫折和失败不会轻易打倒我", dimension: "pressure" },
+            { text: "我能快速从负面情绪中恢复", dimension: "pressure" },
+            
+            // 人际边界
+            { text: "我不介意他人介入我的私人生活", dimension: "boundary" },
+            { text: "我愿意和他人分享自己的所有想法", dimension: "boundary" },
+            { text: "我喜欢和他人保持亲密无间的关系", dimension: "boundary" }
+        ];
+
+        // 选项文本 (对应1-5分)
+        const optionTexts = [
+            { score: 5, text: "非常符合" },
+            { score: 4, text: "比较符合" },
+            { score: 3, text: "一般" },
+            { score: 2, text: "不太符合" },
+            { score: 1, text: "非常不符合" }
+        ];
+
+        // 全局变量
+        let currentQuestion = 0;
+        let selectedAnswers = Array(20).fill(null);
+        let dimensionScores = {
+            social: 0, decision: 0, behavior: 0,
+            emotion: 0, pressure: 0, boundary: 0
+        };
+        let dimensionAverages = {};
+        let matchedAnimal = "cat"; // 默认猫系
+
+        // DOM元素
+        const introSection = document.getElementById('intro');
+        const testSection = document.getElementById('test');
+        const resultSection = document.getElementById('result');
+        const startBtn = document.getElementById('start-test');
+        const restartBtn = document.getElementById('restart-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const questionNumber = document.getElementById('question-number');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options');
+        
+        // 结果页面元素
+        const animalIconEl = document.getElementById('animal-icon');
+        const animalTypeEl = document.getElementById('animal-type');
+        const animalBriefEl = document.getElementById('animal-brief');
+        const animalHighlightEl = document.getElementById('animal-highlight');
+        const dimensionAnalysisEl = document.getElementById('dimension-analysis');
+        const personalityDetailEl = document.getElementById('personality-detail');
+        const personalityStrengthsEl = document.getElementById('personality-strengths');
+        const personalitySuggestionsEl = document.getElementById('personality-suggestions');
+        const matchSuggestionEl = document.getElementById('match-suggestion');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', init);
+
+        function init() {
+            // 绑定事件
+            startBtn.addEventListener('click', startTest);
+            restartBtn.addEventListener('click', restartTest);
+            prevBtn.addEventListener('click', showPrevQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            submitBtn.addEventListener('click', calculateResult);
+        }
+
+        // 开始测试
+        function startTest() {
+            introSection.classList.add('hidden');
+            testSection.classList.remove('hidden');
+            showQuestion(currentQuestion);
+        }
+
+        // 重新测试
+        function restartTest() {
+            // 重置变量
+            currentQuestion = 0;
+            selectedAnswers = Array(20).fill(null);
+            dimensionScores = {
+                social: 0, decision: 0, behavior: 0,
+                emotion: 0, pressure: 0, boundary: 0
+            };
+            dimensionAverages = {};
+            matchedAnimal = "cat";
+            
+            // 重置UI
+            resultSection.classList.add('hidden');
+            introSection.classList.remove('hidden');
+            progressFill.style.width = '5%';
+            progressText.textContent = '1/20';
+        }
+
+        // 显示题目
+        function showQuestion(index) {
+            const question = questions[index];
+            
+            // 更新题目信息
+            questionNumber.textContent = `第${index + 1}题`;
+            questionText.textContent = question.text;
+            
+            // 更新选项
+            optionsContainer.innerHTML = '';
+            optionTexts.forEach((option, optIndex) => {
+                const btn = document.createElement('button');
+                const isSelected = selectedAnswers[index] === optIndex;
+                btn.className = `option-btn ${isSelected ? 'selected' : 'bg-neutral hover:bg-primary/5'} text-left p-4 rounded-lg border border-gray-200`;
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.dataset.score = option.score;
+                
+                btn.addEventListener('click', () => {
+                    // 移除所有选中状态
+                    document.querySelectorAll('.option-btn').forEach(b => {
+                        b.classList.remove('selected');
+                        b.classList.add('bg-neutral', 'hover:bg-primary/5');
+                    });
+                    
+                    // 设置当前选中
+                    btn.classList.add('selected');
+                    btn.classList.remove('bg-neutral', 'hover:bg-primary/5');
+                    
+                    // 记录答案
+                    selectedAnswers[index] = optIndex;
+                });
+                
+                optionsContainer.appendChild(btn);
+            });
+            
+            // 更新导航按钮
+            prevBtn.classList.toggle('hidden', index === 0);
+            
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+            
+            // 更新进度
+            const progress = ((index + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressText.textContent = `${index + 1}/${questions.length}`;
+        }
+
+        // 上一题
+        function showPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 下一题
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // 计算结果
+        function calculateResult() {
+            // 检查是否所有题目都已作答
+            if (selectedAnswers.some(answer => answer === null)) {
+                alert('请回答所有问题后再查看结果！');
+                const unansweredIndex = selectedAnswers.findIndex(answer => answer === null);
+                currentQuestion = unansweredIndex;
+                showQuestion(currentQuestion);
+                return;
+            }
+            
+            // 重置维度得分
+            dimensionScores = {
+                social: 0, decision: 0, behavior: 0,
+                emotion: 0, pressure: 0, boundary: 0
+            };
+            
+            // 统计各维度题目数量
+            const dimensionCounts = {
+                social: 0, decision: 0, behavior: 0,
+                emotion: 0, pressure: 0, boundary: 0
+            };
+            
+            // 计算各维度得分
+            selectedAnswers.forEach((answerIndex, questionIndex) => {
+                const score = optionTexts[answerIndex].score;
+                const dimension = questions[questionIndex].dimension;
+                
+                dimensionScores[dimension] += score;
+                dimensionCounts[dimension]++;
+            });
+            
+            // 计算各维度平均分 (1-5分)
+            Object.keys(dimensionScores).forEach(dimension => {
+                dimensionAverages[dimension] = (dimensionScores[dimension] / dimensionCounts[dimension]).toFixed(1);
+            });
+            
+            // 匹配动物类型
+            matchAnimalType();
+            
+            // 显示结果
+            showResult();
+        }
+
+        // 匹配动物类型
+        function matchAnimalType() {
+            let minDistance = Infinity;
+            
+            // 计算与每种动物类型的欧氏距离
+            Object.entries(animalTypes).forEach(([animalKey, animalData]) => {
+                let distance = 0;
+                
+                Object.entries(dimensionAverages).forEach(([dimension, score]) => {
+                    const diff = Math.abs(parseFloat(score) - animalData.scores[dimension]);
+                    distance += diff * diff; // 平方差
+                });
+                
+                distance = Math.sqrt(distance); // 欧氏距离
+                
+                // 找到最匹配的动物
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    matchedAnimal = animalKey;
+                }
+            });
+        }
+
+        // 显示结果
+        function showResult() {
+            const animalData = animalTypes[matchedAnimal];
+            
+            // 更新动物基本信息
+            animalIconEl.innerHTML = `<i class="fa ${animalData.icon} ${animalData.color}"></i>`;
+            animalTypeEl.textContent = animalData.name;
+            animalTypeEl.className = `${animalData.color} text-2xl font-bold mb-1`;
+            animalBriefEl.textContent = animalData.brief;
+            animalHighlightEl.textContent = animalData.name;
+            animalHighlightEl.className = `font-semibold ${animalData.color}`;
+            
+            // 更新维度分析
+            updateDimensionAnalysis();
+            
+            // 更新性格解析
+            personalityDetailEl.innerHTML = animalData.detail.replace(/\n/g, '<br><br>');
+            
+            // 更新性格优势
+            personalityStrengthsEl.innerHTML = animalData.strengths
+                .map(strength => `<li>${strength}</li>`)
+                .join('');
+            
+            // 更新成长建议
+            personalitySuggestionsEl.innerHTML = animalData.suggestions
+                .map(suggestion => `<li>${suggestion}</li>`)
+                .join('');
+            
+            // 更新人际匹配
+            matchSuggestionEl.innerHTML = `<p class="leading-relaxed">${animalData.match}</p>`;
+            
+            // 绘制雷达图
+            drawRadarChart();
+            
+            // 切换到结果页面
+            testSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+        }
+
+        // 更新维度分析
+        function updateDimensionAnalysis() {
+            dimensionAnalysisEl.innerHTML = '';
+            
+            const analysisHTML = Object.entries(dimensions).map(([dimensionKey, dimensionData]) => {
+                const score = parseFloat(dimensionAverages[dimensionKey]);
+                const percentage = ((score - 1) / 4) * 100; // 转换为0-100%
+                const extremeIndex = score > 3 ? 0 : 1; // 偏向哪个极端
+                const extremeText = dimensionData.extremes[extremeIndex];
+                
+                return `
+                    <div class="bg-white p-4 rounded-lg shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-semibold">${dimensionData.name}</h4>
+                            <span class="text-sm font-medium text-primary">${score}分</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                            <span>${dimensionData.extremes[0]}</span>
+                            <span>${dimensionData.extremes[1]}</span>
+                        </div>
+                        <div class="progress-bar mb-3">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <p class="text-xs text-gray-600">
+                            <i class="fa fa-check-circle text-primary mr-1"></i>
+                            你的性格更偏向<strong>${extremeText}</strong>，${dimensionData.description}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+            
+            dimensionAnalysisEl.innerHTML = analysisHTML;
+        }
+
+        // 绘制雷达图
+        function drawRadarChart() {
+            const ctx = document.getElementById('personality-chart').getContext('2d');
+            
+            // 准备数据
+            const labels = Object.keys(dimensions).map(key => dimensions[key].name);
+            const scores = Object.keys(dimensions).map(key => parseFloat(dimensionAverages[key]));
+            const animalScores = Object.keys(dimensions).map(key => animalTypes[matchedAnimal].scores[key]);
+            
+            // 销毁已有图表
+            if (window.personalityChart) {
+                window.personalityChart.destroy();
+            }
+            
+            // 创建新图表
+            window.personalityChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '你的性格维度',
+                        data: scores,
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }, {
+                        label: `${animalTypes[matchedAnimal].name}基准`,
+                        data: animalScores,
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderColor: 'rgba(16, 185, 129, 0.5)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            suggestedMin: 1,
+                            suggestedMax: 5,
+                            ticks: {
+                                stepSize: 1,
+                                backdropColor: 'transparent'
+                            },
+                            pointLabels: {
+                                font: {
+                                    size: 11,
+                                    weight: '500'
+                                },
+                                color: '#1e293b'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const dimensionKey = Object.keys(dimensions)[context.dataIndex];
+                                    const dimension = dimensions[dimensionKey];
+                                    return `${dimension.name}: ${context.raw}分`;
+                                }
+                            }
+                        }
+                    },
+                    elements: {
+                        line: {
+                            tension: 0.2
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
